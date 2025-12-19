@@ -1,0 +1,38 @@
+name: CI Pipeline
+
+# Se déclenche quand on push sur la branche main
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Récupération du code
+      uses: actions/checkout@v3
+
+    - name: Installation de Python 3.10
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.10"
+
+    - name: Installation des dépendances
+      run: |
+        python -m pip install --upgrade pip
+        if [ -f backend/requirements.txt ]; then pip install -r backend/requirements.txt; fi
+        # On installe aussi pytest pour les tests et ruff pour la qualité du code
+        pip install pytest ruff
+
+    - name: Analyse de la qualité du code (Linting avec Ruff)
+      run: |
+        # Vérifie le code dans le dossier backend
+        ruff check backend/
+
+    - name: Lancement des tests
+      run: |
+        # Lance les tests (pour l'instant il n'y en a pas, mais ça prépare le terrain)
+        pytest backend/tests/
