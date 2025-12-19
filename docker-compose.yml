@@ -16,6 +16,10 @@ services:
     volumes:
       - ./backend:/app       # Synchronise le code (pour dev)
       - ./storage:/storage   # <--- TRES IMPORTANT : Partage le dossier stockage
+      # --- AJOUT ICI ---
+      # On lie ton dossier frontend local au dossier static interne de l'API
+      - ./frontend:/app/app/static 
+      # -----------------
     ports:
       - "8000:8000"
     environment:
