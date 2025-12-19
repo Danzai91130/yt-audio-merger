@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # 1. Le Broker (Redis)
+  redis:
+    image: redis:alpine
+    container_name: yt_redis
+    ports:
+      - "6379:6379"
+
+  # 2. L'API (FastAPI)
+  api:
+    build: ./backend  # Utilise le Dockerfile qu'on vient de créer
+    container_name: yt_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app       # Synchronise le code (pour dev)
+      - ./storage:/storage   # <--- TRES IMPORTANT : Partage le dossier stockage
+    ports:
+      - "8000:8000"
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+
+  # 3. Le Worker (Celery)
+  worker:
+    build: ./backend  # Utilise la MÊME image que l'API
+    container_name: yt_worker
+    # La commande pour lancer Celery
+    command: celery -A app.worker.celery_app worker --loglevel=info
+    volumes:
+      - ./backend:/app       # Synchronise le code
+      - ./storage:/storage   # <--- TRES IMPORTANT : Partage le dossier stockage
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      - redis

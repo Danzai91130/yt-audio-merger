@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.endpoints import router as api_router
 
 # Initialisation de l'application
 app = FastAPI(
@@ -12,11 +13,16 @@ app = FastAPI(
 # Pour l'instant on autorise tout ("*") pour le dev, on restreindra plus tard.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # À remplacer par l'URL de ton blog plus tard
+    allow_origins=["https://jeevapathai.fr/"],  # À remplacer par l'URL de ton blog plus tard
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# --- AJOUT ---
+# On inclut les routes que tu viens de créer
+app.include_router(api_router, prefix="/api")
+# -------------
 
 @app.get("/")
 def read_root():
