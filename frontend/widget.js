@@ -1,6 +1,6 @@
 (function() {
     // --- CONFIGURATION ---
-    const API_BASE_URL = "https://yt-merger-jpt.ponnoucloud.org"; // REMPLACE CECI !
+    const API_BASE_URL = "https://yt-merger-jpt.ponnoucloud.org"; 
     
     // --- STYLES CSS (Injectés dynamiquement) ---
     const style = document.createElement('style');
